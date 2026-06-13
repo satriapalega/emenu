@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risat Cafe SmartOrder - Kuliner Digital</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes popUp {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes checkBounce {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop { animation: popUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-bounce-check { animation: checkBounce 0.4s 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) both; }
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .scrollbar-none::-webkit-scrollbar { display: none; }
+        /* Hide scrollbar for IE, Edge and Firefox */
+        .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-amber-50/60 via-stone-50 to-orange-50/40 font-sans text-gray-800 min-h-screen pb-12">
+
+    <!-- ==================== SCREEN 1: PILIHAN MEJA AWAL ==================== -->
+    <div id="screen-pilih-meja" class="fixed inset-0 bg-stone-900 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-8 shadow-2xl text-center border border-stone-100 animate-pop">
+            <div class="w-16 h-16 bg-amber-100 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">⚡</div>
+            <h2 class="text-2xl font-black text-stone-900 tracking-tight">Risat Cafe</h2>
+            <p class="text-xs text-stone-400 mt-1 mb-6">Silakan masukkan nomor meja Anda (1 - 30) untuk mulai memesan hidangan.</p>
+            
+            <form onsubmit="setNomorMeja(event)" class="space-y-4">
+                <div>
+                    <label class="block text-left text-xs font-bold text-stone-500 uppercase tracking-wider mb-2">Nomor Meja Anda:</label>
+                    <input type="number" id="input-no-meja" required min="1" max="30" placeholder="Maksimal Meja 30" class="w-full bg-stone-50 border border-stone-200 rounded-2xl py-3 px-4 text-center font-black text-xl text-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all">
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold py-3.5 rounded-2xl text-sm shadow-md shadow-orange-500/20 transition duration-200 cursor-pointer transform active:scale-95">
+                    Masuk & Pilih Menu 🍽️
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== SCREEN 2: UTAMA (DASHBOARD MENU) ==================== -->
+    <div id="main-app-content" style="opacity: 0.2;" class="transition-opacity duration-500">
+        
+        <!-- TOP PREMIUM BAR -->
+        <header class="bg-white/80 backdrop-blur-md border-b border-orange-100/60 sticky top-0 z-40 shadow-sm">
+            <div class="max-w-6xl mx-auto px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-gradient-to-tr from-amber-500 to-orange-600 p-2.5 rounded-2xl shadow-md shadow-orange-500/20 text-white font-bold text-xl">☕</div>
+                    <div>
+                        <h1 class="text-2xl font-black bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent tracking-tight">Risat Cafe SmartOrder</h1>
+                        <p class="text-xs text-stone-400 font-semibold flex items-center gap-1">
+                            📍 Meja No. <span id="display-no-meja" class="text-amber-600 font-black underline">00</span> 
+                            <span class="text-orange-400">•</span> Tongkrongan Gen-Z, Boomers dilarang pesan!!
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <div class="relative w-full sm:w-64">
+                        <input type="text" id="cari-menu" oninput="cariMakanan(this.value)" placeholder="Lagi pengen makan apa?..." class="w-full bg-stone-50 border border-stone-200 rounded-xl py-2 pl-4 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all">
+                        <span class="absolute right-3 top-2.5 text-stone-400 text-sm">🔍</span>
+                    </div>
+                    <button onclick="ambilMenu()" class="p-2 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-xl transition duration-200 text-sm font-bold flex items-center gap-1 text-stone-600 cursor-pointer shadow-xs">🔄</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- HERO BANNER -->
+        <section class="max-w-6xl mx-auto px-6 mt-6">
+            <div class="bg-gradient-to-r from-stone-900 to-stone-800 rounded-3xl p-6 text-white shadow-xl relative overflow-hidden">
+                <div class="absolute -right-6 -bottom-6 text-9xl opacity-10 pointer-events-none select-none">🎸</div>
+                <span class="bg-amber-500 text-stone-900 text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full">Risat Cafe Vibes</span>
+                <h2 class="text-2xl font-extrabold mt-2 tracking-tight">Nongkrong Lebih Seru, Pesan Tanpa Perlu Antre</h2>
+                <p class="text-stone-300 text-xs mt-1 font-medium">Pilih menu favoritmu langsung dari kursi nyamanmu. Makanan langsung diantar!</p>
+            </div>
+        </section>
+
+        <!-- KATEGORI -->
+        <nav class="max-w-6xl mx-auto px-6 mt-8">
+            <div class="flex gap-2.5 overflow-x-auto pb-2 scrollbar-none">
+                <button onclick="filterKategori(this, 'semua')" class="tab-button bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold px-6 py-2.5 rounded-full text-xs shadow-md shadow-orange-500/10 cursor-pointer transition-all">✨ Semua</button>
+                <button onclick="filterKategori(this, 'Makanan')" class="tab-button bg-white text-stone-600 border border-stone-200/80 hover:bg-amber-50/50 font-bold px-5 py-2.5 rounded-full text-xs cursor-pointer transition-all">🍗 Makanan</button>
+                <button onclick="filterKategori(this, 'Minuman')" class="tab-button bg-white text-stone-600 border border-stone-200/80 hover:bg-amber-50/50 font-bold px-5 py-2.5 rounded-full text-xs cursor-pointer transition-all">🍹 Minuman</button>
+                <button onclick="filterKategori(this, 'Cemilan')" class="tab-button bg-white text-stone-600 border border-stone-200/80 hover:bg-amber-50/50 font-bold px-5 py-2.5 rounded-full text-xs cursor-pointer transition-all">🍿 Cemilan</button>
+            </div>
+        </nav>
+
+        <!-- GRID HIDANGAN DENGAN GAMBAR -->
+        <main class="max-w-6xl mx-auto px-6 mt-6">
+            <div id="grid-menu" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="col-span-full text-center py-16 text-stone-400 font-medium">⏳ Menyiapkan daftar hidangan lezat...</div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== DIALOG MODAL METODE PEMBAYARAN ==================== -->
+    <div id="modal-bayar" style="display: none;" class="fixed inset-0 bg-stone-900/60 backdrop-blur-xs z-50 items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-100 animate-pop">
+            <div class="flex justify-between items-center mb-5 border-b border-stone-100 pb-3">
+                <h2 class="text-xl font-black text-stone-900 tracking-tight">💳 Konfirmasi Lembar Pesanan</h2>
+                <button onclick="tutupModalPembayaran()" class="text-gray-400 hover:text-gray-600 font-bold text-lg">✕</button>
+            </div>
+
+            <div class="bg-gradient-to-br from-amber-50/60 to-orange-50/40 rounded-2xl p-4 mb-5 border border-amber-100/60">
+                <span class="text-[10px] font-black text-amber-700 uppercase tracking-widest block mb-0.5">Item Yang Dipilih:</span>
+                <p id="modal-nama-menu" class="text-xl font-black text-stone-800 capitalize mt-0.5">-</p>
+                <div class="flex justify-between items-center mt-4 pt-3 border-t border-amber-200/40">
+                    <span class="text-xs font-semibold text-stone-500">Total Tagihan Kasir:</span>
+                    <span id="modal-total-harga" class="text-2xl font-black text-orange-600 tracking-tight">Rp 0</span>
+                </div>
+            </div>
+
+            <h3 class="text-xs font-bold text-stone-500 uppercase tracking-wider mb-3">Pilih Metode Transaksi:</h3>
+            <div class="space-y-2.5 mb-6">
+                <label class="flex items-center p-3.5 border border-stone-200 rounded-2xl hover:bg-stone-50/80 cursor-pointer group">
+                    <input type="radio" name="metode_bayar" value="QRIS / E-Wallet" checked class="w-4 h-4 text-amber-500">
+                    <div class="ml-3"><span class="block font-bold text-sm text-stone-800 group-hover:text-amber-600">📱 QRIS / Kilat E-Wallet</span></div>
+                </label>
+                <label class="flex items-center p-3.5 border border-stone-200 rounded-2xl hover:bg-stone-50/80 cursor-pointer group">
+                    <input type="radio" name="metode_bayar" value="Transfer Virtual Account" class="w-4 h-4 text-amber-500">
+                    <div class="ml-3"><span class="block font-bold text-sm text-stone-800 group-hover:text-amber-600">🏦 Virtual Account Bank</span></div>
+                </label>
+                <label class="flex items-center p-3.5 border border-stone-200 rounded-2xl hover:bg-stone-50/80 cursor-pointer group">
+                    <input type="radio" name="metode_bayar" value="Bayar di Kasir (Cash)" class="w-4 h-4 text-amber-500">
+                    <div class="ml-3"><span class="block font-bold text-sm text-stone-800 group-hover:text-amber-600">💵 Bayar Tunai di Kasir</span></div>
+                </label>
+            </div>
+
+            <div class="flex gap-3.5">
+                <button onclick="tutupModalPembayaran()" class="flex-1 bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold py-3.5 rounded-2xl text-xs">Kembali</button>
+                <button onclick="prosesPembayaran()" class="flex-1 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold py-3.5 rounded-2xl text-xs shadow-md">Konfirmasi & Kirim</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DIALOG MODAL ANIMASI SUKSES CENTANG ==================== -->
+    <div id="modal-sukses" style="display: none;" class="fixed inset-0 bg-stone-950/80 backdrop-blur-xs z-50 items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center border border-stone-100 animate-pop relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-emerald-400 to-teal-500"></div>
+            
+            <div class="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-100 shadow-inner">
+                <svg class="w-10 h-10 text-emerald-500 animate-bounce-check" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+
+            <h2 class="text-2xl font-black text-stone-900 tracking-tight">TRANSAKSI VERIFIKASI!</h2>
+            <p class="text-[10px] text-emerald-700 font-black tracking-widest uppercase px-3 py-1 bg-emerald-50 rounded-full w-fit mx-auto mt-1 mb-5" id="sukses-metode">QRIS</p>
+            
+            <div class="text-xs text-stone-500 leading-relaxed space-y-2.5 bg-stone-50 p-4 rounded-2xl border border-stone-200/50 text-left">
+                <p class="flex justify-between border-b border-stone-200/60 pb-2"><span>Pesanan:</span> <strong id="sukses-nama-menu" class="text-stone-800 capitalize">-</strong></p>
+                <p class="font-bold text-amber-600 text-center text-sm pt-1">🔥 Pesanan Berhasil Masuk Antrean Dapur!</p>
+                <p class="text-center text-[11px] text-stone-400">Koki sedang mengolah hidangan Anda. Makanan otomatis akan segera diantarkan langsung ke <span class="font-black text-stone-700 underline decoration-amber-500 decoration-2">MEJA NO. <span id="sukses-display-meja">00</span></span>.</p>
+            </div>
+
+            <button onclick="tutupModalSukses()" class="w-full mt-5 bg-stone-900 hover:bg-stone-800 text-white font-bold py-3.5 rounded-2xl text-xs">
+                Selesai & Pesan Hidangan Lain
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== CORE JAVASCRIPT ENGINE ==================== -->
+    <script>
+        const API_URL = "http://18.234.202.224:8000/menus";
+        let semuaMenu = [];
+        let menuYangDipilih = { nama: "", harga: 0 };
+        let nomorMejaPelanggan = "01";
+
+        function setNomorMeja(event) {
+            event.preventDefault();
+            const inputMejaElement = document.getElementById("input-no-meja");
+            const nilaiMeja = parseInt(inputMejaElement.value, 10);
+            
+            if (nilaiMeja < 1 || nilaiMeja > 30) {
+                alert("Maaf, nomor meja tidak valid! Risat Cafe hanya menyediakan Meja 1 sampai 30.");
+                inputMejaElement.value = "";
+                inputMejaElement.focus();
+                return;
+            }
+            
+            nomorMejaPelanggan = nilaiMeja.toString().padStart(2, '0');
+            document.getElementById("display-no-meja").innerText = nomorMejaPelanggan;
+            document.getElementById("screen-pilih-meja").style.display = "none";
+            
+            const mainApp = document.getElementById("main-app-content");
+            mainApp.style.opacity = "1";
+            
+            ambilMenu();
+        }
+
+        async function ambilMenu() {
+            try {
+                const response = await fetch(API_URL);
+                const result = await response.json();
+                semuaMenu = result.daftar_menu || [];
+                tampilkanMenu(semuaMenu);
+            } catch (error) {
+                console.error("Koneksi gagal:", error);
+                const grid = document.getElementById("grid-menu");
+                if (grid) {
+                    grid.innerHTML = `
+                        <div class="col-span-full bg-white rounded-3xl p-8 text-center border border-red-100 max-w-md mx-auto mt-6">
+                            <span class="text-4xl block mb-2">📡</span>
+                            <h3 class="text-lg font-bold text-red-600">Terputus dari Server Risat Cafe</h3>
+                            <p class="text-xs text-stone-500 mt-1">Gagal fetch data dari server AWS. Pastikan FastAPI Anda menyala.</p>
+                        </div>`;
+                }
+            }
+        }
+
+        // ENGINE DISPLAY: Render Kartu dengan Gambar Makanan/Minuman Otomatis
+        function tampilkanMenu(daftar) {
+            const gridMenu = document.getElementById("grid-menu");
+            if (!gridMenu) return;
+            gridMenu.innerHTML = "";
+
+            if (!daftar || daftar.length === 0) {
+                gridMenu.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-12 text-center max-w-sm mx-auto mt-4"><h4 class="font-bold text-stone-700">Menu Belum Tersedia</h4></div>`;
+                return;
+            }
+
+            daftar.forEach((menu) => {
+                // 1. Otomatis mencari file foto di folder assets berdasarkan nama menu + format .jpg
+                // .toLowerCase() dipakai agar nama file tidak sensitif huruf besar/kecil (Nasi Goreng -> nasi goreng.jpg)
+                const urlGambarDinamis = `assets/${menu.nama.toLowerCase()}.jpg`;
+                
+                // 2. Gambar cadangan internet jika kamu belum memasukkan foto menu tersebut di folder assets
+                const urlGambarFailsafe = `https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&q=80`;
+
+                gridMenu.innerHTML += `
+                    <div class="bg-white rounded-3xl shadow-sm border border-stone-200/50 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group relative">
+                        
+                        <!-- WADAH FOTO GAMBAR MENU (BARU) -->
+                        <div class="w-full h-48 bg-stone-100 overflow-hidden relative">
+                            <span class="absolute inset-0 flex items-center justify-center text-xs text-stone-400 select-none pointer-events-none z-0">🍳 Memuat Foto...</span>
+                            <img src="${urlGambarDinamis}" 
+                                 onerror="this.onerror=null; this.src='${urlGambarFailsafe}';"
+                                 alt="${menu.nama}" 
+                                 class="w-full h-full object-cover relative z-10 group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute top-3 right-3 z-20">
+                                <span class="px-2.5 py-1 text-[9px] font-black uppercase tracking-wider rounded-full bg-black/60 backdrop-blur-md text-white border border-white/20">${menu.kategori}</span>
+                            </div>
+                        </div>
+
+                        <!-- KONTEN TEKS DETAIL -->
+                        <div class="p-6 flex-1 flex flex-col justify-between">
+                            <div class="mb-4">
+                                <h3 class="text-lg font-extrabold text-stone-900 group-hover:text-amber-600 transition-colors capitalize tracking-tight mb-2">${menu.nama}</h3>
+                                <p class="text-stone-400 text-xs leading-relaxed font-medium line-clamp-3">${menu.deskripsi || 'Resep spesial racikan baris menu pilihan terbaik Risat Cafe.'}</p>
+                            </div>
+                            
+                            <!-- BAGIAN HARGA & TOMBOL -->
+                            <div class="pt-4 border-t border-stone-100 flex items-center justify-between gap-2">
+                                <div class="flex flex-col">
+                                    <span class="text-[9px] font-bold text-stone-400 uppercase tracking-wider">Harga</span>
+                                    <span class="text-lg font-black text-stone-800">Rp ${menu.harga.toLocaleString('id-ID')}</span>
+                                </div>
+                                <button onclick="bukaModalPembayaran('${menu.nama}', ${menu.harga})" class="bg-gradient-to-r from-stone-900 to-stone-800 hover:from-amber-500 hover:to-orange-500 text-white font-bold px-4 py-2.5 rounded-2xl text-xs shadow-sm transition-all duration-300 cursor-pointer">
+                                    🛒 Pesan
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function filterKategori(btnElement, kategori) {
+            const tombols = document.querySelectorAll(".tab-button");
+            tombols.forEach(btn => {
+                btn.className = "tab-button bg-white text-stone-600 border border-stone-200/80 hover:bg-amber-50/50 font-bold px-5 py-2.5 rounded-full text-xs cursor-pointer transition-all";
+            });
+            btnElement.className = "tab-button bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold px-6 py-2.5 rounded-full text-xs shadow-md shadow-orange-500/10 cursor-pointer transition-all";
+
+            if (kategori === 'semua') {
+                tampilkanMenu(semuaMenu);
+            } else {
+                const hasilFilter = semuaMenu.filter(m => m.kategori.toLowerCase() === kategori.toLowerCase());
+                tampilkanMenu(hasilFilter);
+            }
+        }
+
+        function cariMakanan(keyword) {
+            const hasilCari = semuaMenu.filter(m => 
+                m.nama.toLowerCase().includes(keyword.toLowerCase()) || 
+                (m.deskripsi && m.deskripsi.toLowerCase().includes(keyword.toLowerCase()))
+            );
+            tampilkanMenu(hasilCari);
+        }
+
+        function bukaModalPembayaran(nama, harga) {
+            menuYangDipilih = { nama, harga };
+            const elNama = document.getElementById("modal-nama-menu");
+            const elHarga = document.getElementById("modal-total-harga");
+            if(elNama) elNama.innerText = nama;
+            if(elHarga) elHarga.innerText = "Rp " + harga.toLocaleString('id-ID');
+            document.getElementById("modal-bayar").style.display = "flex";
+        }
+
+        function tutupModalPembayaran() {
+            document.getElementById("modal-bayar").style.display = "none";
+        }
+
+        function prosesPembayaran() {
+            const pilihan = document.querySelector('input[name="metode_bayar"]:checked');
+            const metodeSelected = pilihan ? pilihan.value : "QRIS / E-Wallet";
+            
+            tutupModalPembayaran();
+            
+            const elSuksesNama = document.getElementById("sukses-nama-menu");
+            const elSuksesMetode = document.getElementById("sukses-metode");
+            const elSuksesMeja = document.getElementById("sukses-display-meja");
+            
+            if(elSuksesNama) elSuksesNama.innerText = menuYangDipilih.nama;
+            if(elSuksesMetode) elSuksesMetode.innerText = metodeSelected;
+            if(elSuksesMeja) elSuksesMeja.innerText = nomorMejaPelanggan;
+            
+            document.getElementById("modal-sukses").style.display = "flex";
+        }
+
+        function tutupModalSukses() {
+            document.getElementById("modal-sukses").style.display = "none";
+        }
+    </script>
+</body>
+</html>
